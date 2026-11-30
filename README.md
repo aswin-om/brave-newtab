@@ -1,6 +1,6 @@
 # Work New Tab
 
-The Brave new-tab extension shows a plain-text Tiptap editor with links (saved in localStorage).
+The Brave new-tab extension shows a clock dial and the task for the current hour from `tasks.csv`. Edit tasks with Claude's `/remindme` skill. Hosted at https://aswin-om.github.io/brave-newtab/.
 
 ## Extension setup
 
@@ -17,7 +17,3 @@ node --env-file="$HOME/.config/brave-newtab.env" server.mjs
 `POST /predict` at `127.0.0.1:8787` accepts up to 40 entries in a `pages` array. Each entry has `title`, `hostname`, and `open` fields. Entries with `open: false` also have `hoursAgo` and `visits` fields. The API passes these fields to [`openrouter/free`](https://openrouter.ai/openrouter/free) and returns up to four cards with candidate indexes and reasons.
 
 Run `node --test` to exercise the API with a mocked OpenRouter response.
-
-## Editor
-
-Run `npm i && npm run build` after editing `editor.js` to regenerate `editor.bundle.js`.
