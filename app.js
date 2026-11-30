@@ -150,7 +150,7 @@ list.addEventListener("scrollend", () => {
   const i = rows.findIndex(r => { const b = r.getBoundingClientRect(); return b.top <= mid && b.bottom >= mid; });
   if (i < 0) return;
   h = tasks[i][0] / 60 | 0; m = tasks[i][0] % 60;
-  hours.set(h, true); mins.set(h % 4 * 6 + m / 10, false);
+  hours.set(h, true); mins.set(h % 2 * 12 + m / 5, false);
   pick();
 });
 // user scrolled: hold their pick for 30s, then go back to the live clock
@@ -164,16 +164,16 @@ const centre = 110 - rIn; // inner marks sit 110px in from the left edge
 // 12-hour labels (12, 01 … 11 twice); h stays 0–23 underneath
 const hours = optionWheel($("hours"), Array.from({ length: 24 }, (_, i) => pad(i % 12 || 12)),
   { ...base, tilt: inTilt, inset: 110, onChange: i => { h = i; pick(); } });
-// 4 laps of 00–50 so the outer ring is as full as the hour ring and runs off the screen edge
-const mins = optionWheel($("mins"), Array.from({ length: 24 }, (_, i) => pad(i % 6 * 10)),
-  { ...base, tilt: rowH / rOut * 180 / Math.PI, inset: centre + rOut - 200, onChange: i => { m = i % 6 * 10; pick(); } });
+// 2 laps of 00–55 in 5-min steps, so the outer ring is as full as the hour ring and runs off the screen edge
+const mins = optionWheel($("mins"), Array.from({ length: 24 }, (_, i) => pad(i % 12 * 5)),
+  { ...base, tilt: rowH / rOut * 180 / Math.PI, inset: centre + rOut - 200, onChange: i => { m = i % 12 * 5; pick(); } });
 
 function tick() {
   if (!live) return;
   const d = new Date();
   h = d.getHours(); m = d.getMinutes();
   hours.set(h, false);
-  mins.set(h % 4 * 6 + m / 10, false); // minute dial creeps between 10-min marks
+  mins.set(h % 2 * 12 + m / 5, false); // minute dial creeps between 5-min marks
   render();
 }
 tick();
