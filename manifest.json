@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Work New Tab",
-  "version": "1.4",
+  "version": "1.5",
   "description": "Ombrulla daily-work new tab page.",
-  "host_permissions": ["https://api.github.com/*"],
+  "host_permissions": ["https://brave-newtab.vercel.app/*"],
   "incognito": "not_allowed",
   "chrome_url_overrides": { "newtab": "newtab.html" }
 }

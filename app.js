@@ -110,9 +110,8 @@ function parseCSV(text) {
 
 
 // --- New tab: hour + minute dials, task for the picked time from tasks.csv ---
-// GitHub API, not Pages: Pages' CDN caches ~10 min, the API sees a push within seconds.
-// "no-cache" makes the browser revalidate with an ETag; 304s don't count against the 60/h rate limit.
-const TASKS = "https://api.github.com/repos/aswin-om/brave-newtab/contents/tasks.csv";
+// Served by Vercel, which redeploys ~20s after each push and serves files fresh (no CDN delay, no rate limit).
+const TASKS = "https://brave-newtab.vercel.app/tasks.csv";
 const pad = n => String(n).padStart(2, "0");
 const $ = id => document.getElementById(id);
 let tasks = [], h, m, live = true, idle;
@@ -182,7 +181,7 @@ setInterval(tick, 60000);
 let lastText;
 const apply = t => { if (t !== lastText) { lastText = t; load(t); } };
 try { const c = localStorage.getItem("tasks"); if (c) apply(c); } catch {}
-const sync = () => fetch(TASKS, { cache: "no-cache", headers: { Accept: "application/vnd.github.raw" } })
+const sync = () => fetch(TASKS, { cache: "no-cache" })
   .then(r => r.ok ? r.text() : Promise.reject())
   .then(t => { apply(t); try { localStorage.setItem("tasks", t); } catch {} })
   .catch(() => {});
