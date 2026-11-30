@@ -44,13 +44,13 @@ function optionWheel(root, items, o = {}) {
       }
       s.transform = `translate(${x.toFixed(1)}px,calc(${y.toFixed(1)}px - 50%)) rotate(${r.toFixed(2)}deg) scale(${(1 + grow * Math.max(0, 1 - a)).toFixed(3)})`;
       s.opacity = Math.max(minOpacity, 1 - a * fade);
-      s.filter = blur ? `blur(${(a * blur).toFixed(1)}px)` : "";
+      if (blur) s.filter = `blur(${(a * blur).toFixed(1)}px)`;
       s.setProperty("--p", Math.max(0, 1 - a).toFixed(3));
     }
     raf = done ? 0 : requestAnimationFrame(frame);
   }
 
-  function set(v, snap) {
+  function set(v, snap, user = true) {
     if (!loop) v = Math.min(Math.max(v, 0), n - 1);
     if (snap) v = Math.round(v);
     target = v;
@@ -58,7 +58,7 @@ function optionWheel(root, items, o = {}) {
     if (i !== sel) {
       els[sel].removeAttribute("aria-selected");
       sel = i;
-      onChange?.(i, items[i]);
+      if (user) onChange?.(i, items[i]);
     }
     els[sel].setAttribute("aria-selected", "true");
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -90,5 +90,66 @@ function optionWheel(root, items, o = {}) {
   };
 
   set(selected, true);
-  return { set: (v, snap = true) => set(v, snap) };
+  return { set: (v, snap = true) => set(v, snap, false) };
 }
+
+// Minimal CSV parser: handles quoted fields with commas/quotes/newlines.
+function parseCSV(text) {
+  const rows = [[]]; let f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { rows.at(-1).push(f); f = ""; }
+    else if (c === "\n") { rows.at(-1).push(f); f = ""; rows.push([]); }
+    else if (c !== "\r") f += c;
+  }
+  rows.at(-1).push(f);
+  return rows.filter(r => r.some(Boolean));
+}
+
+
+// --- New tab: hour + minute dials, task for the picked time from tasks.csv ---
+const TASKS = "https://aswin-om.github.io/brave-newtab/tasks.csv";
+const pad = n => String(n).padStart(2, "0");
+const $ = id => document.getElementById(id);
+let tasks = [], h, m, live = true, idle;
+
+const toMin = t => { const [a, b = 0] = t.split(":").map(Number); return a * 60 + b; };
+function render() {
+  $("now").textContent = pad(h) + ":" + pad(m);
+  // latest task at or before the picked time
+  const at = h * 60 + m, start = tasks.findLast(([t]) => t <= at)?.[0];
+  $("detail").replaceChildren(...tasks.filter(([t]) => t === start).map(([, text]) => {
+    const p = document.createElement("p");
+    p.textContent = text;
+    return p;
+  }));
+}
+function load(text) {
+  tasks = parseCSV(text).slice(1).filter(r => r[0] && r[1]).map(([t, x]) => [toMin(t), x]).sort((a, b) => a[0] - b[0]);
+  render();
+}
+// user scrolled: hold their pick for 30s, then go back to the live clock
+const pick = () => { live = false; clearTimeout(idle); idle = setTimeout(() => { live = true; tick(); }, 30000); render(); };
+
+const opts = { fontSize: 24, spacing: 2.6, tilt: 20, blur: 0, fade: 0, minOpacity: 1, inset: 70, loop: true };
+const hours = optionWheel($("hours"), Array.from({ length: 24 }, (_, i) => pad(i)), { ...opts, onChange: i => { h = i; pick(); } });
+const mins = optionWheel($("mins"), ["00", "10", "20", "30", "40", "50"], { ...opts, side: "right", onChange: i => { m = i * 10; pick(); } });
+
+function tick() {
+  if (!live) return;
+  const d = new Date();
+  h = d.getHours(); m = d.getMinutes();
+  hours.set(h, false);
+  mins.set(m / 10, false); // minute dial creeps between 10-min marks
+  render();
+}
+tick();
+setInterval(tick, 60000);
+
+try { const c = localStorage.getItem("tasks"); if (c) load(c); } catch {}
+fetch(TASKS, { cache: "no-store" }).then(r => r.ok ? r.text() : Promise.reject()).then(t => {
+  load(t);
+  try { localStorage.setItem("tasks", t); } catch {}
+}).catch(() => {});
