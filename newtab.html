@@ -8,13 +8,13 @@
 <style>
   body { margin: 0; background: #f8f8f8; color: #1a1a1a; font: 32px/1.25 "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
   p { margin: 0; }
-  #dial { position: fixed; inset: 0 auto 0 0; width: 600px; font: 700 0/1 "JetBrains Mono", ui-monospace, monospace; font-feature-settings: "zero"; }
+  #dial { position: fixed; inset: 0 auto 0 0; width: 640px; font: 700 0/1 "JetBrains Mono", ui-monospace, monospace; font-feature-settings: "zero"; }
   #dial { overflow: hidden; }
   #mins, #hours { position: absolute; top: 0; bottom: 0; }
-  #mins { left: 0; width: 190px; }
-  #hours { left: 190px; width: 110px; } /* split hit areas; marks may draw past them */
-  #now { position: absolute; left: 330px; top: 50%; transform: translateY(-50%); font-size: 56px; color: #3a3a3a; pointer-events: none; }
-  #detail { position: fixed; inset: 0 0 0 600px; margin: 0; padding: 50vh 24px; list-style: none; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; }
+  #mins { left: 0; width: 200px; }
+  #hours { left: 200px; width: 140px; } /* split hit areas; marks may draw past them */
+  #now { position: absolute; left: 370px; top: 50%; transform: translateY(-50%); font-size: 56px; color: #3a3a3a; pointer-events: none; }
+  #detail { position: fixed; inset: 0 0 0 640px; margin: 0; padding: 50vh 24px; list-style: none; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; }
   #detail li { scroll-snap-align: center; padding: 14px 0; font-size: 22px; opacity: .25; transition: font-size .3s, opacity .3s; }
   #detail li.on { font-size: 48px; opacity: 1; }
   #detail time { display: block; font: 700 14px/1 "JetBrains Mono", ui-monospace, monospace; margin-bottom: 6px; }
