@@ -161,7 +161,8 @@ const pick = () => { live = false; clearTimeout(idle); idle = setTimeout(() => {
 const fs = 32, rowH = fs * 2.6, base = { fontSize: fs, spacing: 2.6, blur: 0, fade: 0, minOpacity: 1, loop: true };
 const rad = deg => deg * Math.PI / 180, inTilt = 20, rIn = rowH / rad(inTilt), rOut = rIn + 120;
 const centre = 110 - rIn; // inner marks sit 110px in from the left edge
-const hours = optionWheel($("hours"), Array.from({ length: 24 }, (_, i) => pad(i)),
+// 12-hour labels (12, 01 … 11 twice); h stays 0–23 underneath
+const hours = optionWheel($("hours"), Array.from({ length: 24 }, (_, i) => pad(i % 12 || 12)),
   { ...base, tilt: inTilt, inset: 110, onChange: i => { h = i; pick(); } });
 // 4 laps of 00–50 so the outer ring is as full as the hour ring and runs off the screen edge
 const mins = optionWheel($("mins"), Array.from({ length: 24 }, (_, i) => pad(i % 6 * 10)),
