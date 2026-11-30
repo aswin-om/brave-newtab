@@ -116,20 +116,43 @@ const $ = id => document.getElementById(id);
 let tasks = [], h, m, live = true, idle;
 
 const toMin = t => { const [a, b = 0] = t.split(":").map(Number); return a * 60 + b; };
+// All tasks in one snapping list; the one at or before the picked time is centred and dark.
+const list = $("detail");
+let rows = [], active, auto = false;
 function render() {
   $("now").textContent = pad(h) + ":" + pad(m);
-  // latest task at or before the picked time
-  const at = h * 60 + m, start = tasks.findLast(([t]) => t <= at)?.[0];
-  $("detail").replaceChildren(...tasks.filter(([t]) => t === start).map(([, text]) => {
-    const p = document.createElement("p");
-    p.textContent = text;
-    return p;
-  }));
+  const at = h * 60 + m, i = tasks.findLastIndex(([t]) => t <= at);
+  const row = rows[i];
+  if (row === active) return;
+  active?.classList.remove("on");
+  active = row;
+  if (!row) return;
+  row.classList.add("on");
+  auto = true; // our own scroll: don't feed it back into the dials
+  row.scrollIntoView({ block: "center", behavior: "smooth" });
 }
 function load(text) {
   tasks = parseCSV(text).slice(1).filter(r => r[0] && r[1]).map(([t, x]) => [toMin(t), x]).sort((a, b) => a[0] - b[0]);
+  rows = tasks.map(([t, x]) => {
+    const li = document.createElement("li"), time = document.createElement("time");
+    time.textContent = pad(t / 60 | 0) + ":" + pad(t % 60);
+    li.append(time, x);
+    return li;
+  });
+  list.replaceChildren(...rows);
+  active = null;
   render();
 }
+// Scrolling the list picks that task's time on the dials.
+list.addEventListener("scrollend", () => {
+  if (auto) return void (auto = false);
+  const mid = list.getBoundingClientRect().top + list.clientHeight / 2;
+  const i = rows.findIndex(r => { const b = r.getBoundingClientRect(); return b.top <= mid && b.bottom >= mid; });
+  if (i < 0) return;
+  h = tasks[i][0] / 60 | 0; m = tasks[i][0] % 60;
+  hours.set(h, true); mins.set(m / 10, false);
+  pick();
+});
 // user scrolled: hold their pick for 30s, then go back to the live clock
 const pick = () => { live = false; clearTimeout(idle); idle = setTimeout(() => { live = true; tick(); }, 30000); render(); };
 
