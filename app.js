@@ -133,9 +133,15 @@ function load(text) {
 // user scrolled: hold their pick for 30s, then go back to the live clock
 const pick = () => { live = false; clearTimeout(idle); idle = setTimeout(() => { live = true; tick(); }, 30000); render(); };
 
-const opts = { fontSize: 24, spacing: 2.6, tilt: 20, blur: 0, fade: 0, minOpacity: 1, inset: 70, loop: true };
-const hours = optionWheel($("hours"), Array.from({ length: 24 }, (_, i) => pad(i)), { ...opts, onChange: i => { h = i; pick(); } });
-const mins = optionWheel($("mins"), ["00", "10", "20", "30", "40", "50"], { ...opts, side: "right", onChange: i => { m = i * 10; pick(); } });
+// Concentric dials on the left: minutes inside, hours outside. Both circles share one centre,
+// so each wheel's radius (rowH / tilt) minus its inset lands on the same point.
+const rowH = 24 * 2.6, base = { fontSize: 24, spacing: 2.6, blur: 0, fade: 0, minOpacity: 1, loop: true };
+const rad = deg => deg * Math.PI / 180, minTilt = 20, rMin = rowH / rad(minTilt), rHour = rMin + 100;
+const centre = 110 - rMin; // minute marks sit 110px in from the left edge
+const mins = optionWheel($("mins"), ["00", "10", "20", "30", "40", "50"],
+  { ...base, tilt: minTilt, inset: 110, onChange: i => { m = i * 10; pick(); } });
+const hours = optionWheel($("hours"), Array.from({ length: 24 }, (_, i) => pad(i)),
+  { ...base, tilt: rowH / rHour * 180 / Math.PI, inset: centre + rHour - 190, onChange: i => { h = i; pick(); } });
 
 function tick() {
   if (!live) return;
