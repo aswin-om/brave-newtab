@@ -2,7 +2,7 @@
 // optionWheel(el, items, { selected, side, fontSize(px), spacing, tilt, blur, fade, minOpacity, smoothing(ms), inset(px), grow (extra scale at center), loop, onChange })
 function optionWheel(root, items, o = {}) {
   const { selected = 0, side = "left", fontSize = 48, spacing = 1.4, curve = 1, tilt = 6, blur = 2, fade = 0.25,
-    minOpacity = 0.05, grow = 0, smoothing = 200, inset = 80, loop = false, onChange } = o;
+    minOpacity = 0.05, grow = 0, smoothing = 110, inset = 80, loop = false, onChange } = o;
   const n = items.length, rowH = fontSize * spacing, mirror = side === "right" ? -1 : 1;
   const tr = tilt * Math.PI / 180, R = tr > 5e-4 ? rowH / tr : 0;
   let pos = selected, target = selected, sel = selected, raf = 0, last = 0, timer, drag = null, moved = false;
@@ -67,9 +67,9 @@ function optionWheel(root, items, o = {}) {
   root.addEventListener("wheel", e => {
     e.preventDefault();
     const d = e.deltaMode === 1 ? e.deltaY * 24 : e.deltaY;
-    set(target + Math.max(-1, Math.min(1, d / rowH)), false);
+    set(target + Math.max(-1, Math.min(1, d / 40)), false); // 40px of scroll per step, whatever the row size
     clearTimeout(timer);
-    timer = setTimeout(() => set(target, true), 140);
+    timer = setTimeout(() => set(target, true), 100);
   }, { passive: false });
   root.onpointerdown = e => { drag = { y: e.clientY, start: target, id: e.pointerId }; moved = false; };
   root.onpointermove = e => {
