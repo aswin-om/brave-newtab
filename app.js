@@ -134,10 +134,9 @@ function render() {
 }
 function load(text) {
   tasks = parseCSV(text).slice(1).filter(r => r[0] && r[1]).map(([t, x]) => [toMin(t), x]).sort((a, b) => a[0] - b[0]);
-  rows = tasks.map(([t, x]) => {
-    const li = document.createElement("li"), time = document.createElement("time");
-    time.textContent = pad(t / 60 | 0) + ":" + pad(t % 60);
-    li.append(time, x);
+  rows = tasks.map(([, x]) => {
+    const li = document.createElement("li");
+    li.textContent = x; // the dial is the time; no second clock here
     return li;
   });
   list.replaceChildren(...rows);
