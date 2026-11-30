@@ -110,7 +110,9 @@ function parseCSV(text) {
 
 
 // --- New tab: hour + minute dials, task for the picked time from tasks.csv ---
-const TASKS = "https://aswin-om.github.io/brave-newtab/tasks.csv";
+// GitHub API, not Pages: Pages' CDN caches ~10 min, the API sees a push within seconds.
+// "no-cache" makes the browser revalidate with an ETag; 304s don't count against the 60/h rate limit.
+const TASKS = "https://api.github.com/repos/aswin-om/brave-newtab/contents/tasks.csv";
 const pad = n => String(n).padStart(2, "0");
 const $ = id => document.getElementById(id);
 let tasks = [], h, m, live = true, idle;
@@ -176,8 +178,13 @@ function tick() {
 tick();
 setInterval(tick, 60000);
 
-try { const c = localStorage.getItem("tasks"); if (c) load(c); } catch {}
-fetch(TASKS, { cache: "no-store" }).then(r => r.ok ? r.text() : Promise.reject()).then(t => {
-  load(t);
-  try { localStorage.setItem("tasks", t); } catch {}
-}).catch(() => {});
+let lastText;
+const apply = t => { if (t !== lastText) { lastText = t; load(t); } };
+try { const c = localStorage.getItem("tasks"); if (c) apply(c); } catch {}
+const sync = () => fetch(TASKS, { cache: "no-cache", headers: { Accept: "application/vnd.github.raw" } })
+  .then(r => r.ok ? r.text() : Promise.reject())
+  .then(t => { apply(t); try { localStorage.setItem("tasks", t); } catch {} })
+  .catch(() => {});
+sync();
+setInterval(() => document.hidden || sync(), 30000); // live: picks up /remindme pushes while open
+document.addEventListener("visibilitychange", () => document.hidden || sync());
