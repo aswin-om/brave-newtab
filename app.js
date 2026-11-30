@@ -149,7 +149,7 @@ list.addEventListener("scrollend", () => {
   const i = rows.findIndex(r => { const b = r.getBoundingClientRect(); return b.top <= mid && b.bottom >= mid; });
   if (i < 0) return;
   h = tasks[i][0] / 60 | 0; m = tasks[i][0] % 60;
-  hours.set(h, true); mins.set(h % 2 * 12 + m / 5, false);
+  hours.set(h, true); mins.set(h % 2 * 12 + Math.floor(m / 5), false);
   pick();
 });
 // user scrolled: hold their pick for 30s, then go back to the live clock
