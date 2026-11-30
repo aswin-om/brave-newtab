@@ -110,8 +110,8 @@ function parseCSV(text) {
 
 
 // --- New tab: hour + minute dials, task for the picked time from tasks.csv ---
-// Served by Vercel, which redeploys ~20s after each push and serves files fresh (no CDN delay, no rate limit).
-const TASKS = "https://brave-newtab.vercel.app/tasks.csv";
+// Vercel function that reads tasks.csv straight from GitHub: edits show on the next poll, no redeploy.
+const TASKS = "https://brave-newtab.vercel.app/api/tasks";
 const pad = n => String(n).padStart(2, "0");
 const $ = id => document.getElementById(id);
 let tasks = [], h, m, live = true, idle;

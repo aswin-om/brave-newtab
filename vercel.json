@@ -1,1 +1,4 @@
-{ "framework": null, "buildCommand": "", "installCommand": "", "outputDirectory": "." }
+{
+  "framework": null, "buildCommand": "", "installCommand": "", "outputDirectory": ".",
+  "ignoreCommand": "git diff HEAD^ HEAD --quiet -- . ':!tasks.csv'"
+}
