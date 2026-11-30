@@ -1,5 +1,6 @@
 Time,Task
 9:00,Check email and plan the day
+9:00,Deploy FTM on ftm.uat.ascending.com
 9:30,Stand-up with the team
 10:00,Review open pull requests
 11:00,Write the sprint update
