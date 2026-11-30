@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+  :root {
+    color-scheme: only light;
+    --bg: #f8f8f8;
+    --ink: #1a1a1a;
+    --muted: #707070;
+    --rule: #e2e2e2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 18px/1.45 "Neue Haas Grotesk Text Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, p { margin: 0; font-weight: 400; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #hours-col { position: fixed; inset: 0 auto 0 0; width: 400px; }
+  #hours { height: 100%; font: 700 0/1 "JetBrains Mono", ui-monospace, monospace; font-feature-settings: "zero"; }
+  .ow-item span { margin-left: 40px; display: inline-block; opacity: calc(1 - var(--p, 0)); } /* marks fade out as they pass the readout */
+  #now { position: absolute; left: 190px; top: 50%; transform: translateY(-50%); font: 700 56px/1 "JetBrains Mono", ui-monospace, monospace; font-feature-settings: "zero"; color: #3a3a3a; pointer-events: none; }
+  .ow-dot { position: absolute; left: -3px; top: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--ink) calc(var(--p, 0) * 100%), #d4d4d4); }
+  #detail { min-height: 100vh; display: grid; place-content: center; gap: 12px; padding: 0 24px 0 400px; text-align: center; font-size: 32px; line-height: 1.25; }
+  .ow { position: relative; overflow: hidden; outline: none; user-select: none; touch-action: none; cursor: grab; }
+  .ow.dragging { cursor: grabbing; }
+  .ow-item { position: absolute; top: 50%; white-space: nowrap; line-height: 1; cursor: pointer; will-change: transform, opacity, filter;
+    font-size: var(--ow-fs); color: #c8c8c8; }
+  .ow-item.left { left: var(--ow-inset); transform-origin: left; }
+  .ow-item.right { right: var(--ow-inset); transform-origin: right; }
+  @media (max-width: 760px) {
+    #hours-col { display: none; }
+    #detail { padding: 0 20px; font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div id="hours-col"><div id="hours" aria-label="Hours"></div><time id="now"></time></div>
+<main id="detail" aria-live="polite"></main>
+<script src="wheel.js"></script>
+<script src="reminders.js"></script>
+<script>
+  const now = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+  const dial = optionWheel(document.getElementById("hours"), Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0")), {
+    selected: Math.floor(now()), fontSize: 30, spacing: 2.6, tilt: 22, blur: 0, fade: 0, minOpacity: 1, grow: 0, inset: 150,
+    onChange: showReminders,
+  });
+  // The dial is the clock: it creeps forward every minute (and snaps back if you scrolled away).
+  const clock = document.getElementById("now");
+  const tick = () => {
+    clock.textContent = new Date().toTimeString().slice(0, 5);
+    dial.set(now(), false);
+  };
+  tick();
+  setInterval(tick, 60000);
+</script>
+</body>
+</html>
