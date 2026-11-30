@@ -2,7 +2,7 @@
 // optionWheel(el, items, { selected, side, fontSize(px), spacing, tilt, blur, fade, minOpacity, smoothing(ms), inset(px), grow (extra scale at center), loop, onChange })
 function optionWheel(root, items, o = {}) {
   const { selected = 0, side = "left", fontSize = 48, spacing = 1.4, curve = 1, tilt = 6, blur = 2, fade = 0.25,
-    minOpacity = 0.05, grow = 0, smoothing = 110, inset = 80, loop = false, onChange } = o;
+    minOpacity = 0.05, grow = 0, smoothing = 220, inset = 80, loop = false, onChange } = o;
   const n = items.length, rowH = fontSize * spacing, mirror = side === "right" ? -1 : 1;
   const tr = tilt * Math.PI / 180, R = tr > 5e-4 ? rowH / tr : 0;
   let pos = selected, target = selected, sel = selected, raf = 0, last = 0, timer, drag = null, moved = false;
@@ -67,7 +67,7 @@ function optionWheel(root, items, o = {}) {
   root.addEventListener("wheel", e => {
     e.preventDefault();
     const d = e.deltaMode === 1 ? e.deltaY * 24 : e.deltaY;
-    set(target + Math.max(-1, Math.min(1, d / 40)), false); // 40px of scroll per step, whatever the row size
+    set(target + Math.max(-1, Math.min(1, d / 100)), false); // 100px of scroll per step, whatever the row size
     clearTimeout(timer);
     timer = setTimeout(() => set(target, true), 100);
   }, { passive: false });
@@ -150,7 +150,7 @@ list.addEventListener("scrollend", () => {
   const i = rows.findIndex(r => { const b = r.getBoundingClientRect(); return b.top <= mid && b.bottom >= mid; });
   if (i < 0) return;
   h = tasks[i][0] / 60 | 0; m = tasks[i][0] % 60;
-  hours.set(h, true); mins.set(m / 10, false);
+  hours.set(h, true); mins.set(h % 4 * 6 + m / 10, false);
   pick();
 });
 // user scrolled: hold their pick for 30s, then go back to the live clock
@@ -163,15 +163,16 @@ const rad = deg => deg * Math.PI / 180, inTilt = 20, rIn = rowH / rad(inTilt), r
 const centre = 110 - rIn; // inner marks sit 110px in from the left edge
 const hours = optionWheel($("hours"), Array.from({ length: 24 }, (_, i) => pad(i)),
   { ...base, tilt: inTilt, inset: 110, onChange: i => { h = i; pick(); } });
-const mins = optionWheel($("mins"), ["00", "10", "20", "30", "40", "50"],
-  { ...base, tilt: rowH / rOut * 180 / Math.PI, inset: centre + rOut - 200, onChange: i => { m = i * 10; pick(); } });
+// 4 laps of 00–50 so the outer ring is as full as the hour ring and runs off the screen edge
+const mins = optionWheel($("mins"), Array.from({ length: 24 }, (_, i) => pad(i % 6 * 10)),
+  { ...base, tilt: rowH / rOut * 180 / Math.PI, inset: centre + rOut - 200, onChange: i => { m = i % 6 * 10; pick(); } });
 
 function tick() {
   if (!live) return;
   const d = new Date();
   h = d.getHours(); m = d.getMinutes();
   hours.set(h, false);
-  mins.set(m / 10, false); // minute dial creeps between 10-min marks
+  mins.set(h % 4 * 6 + m / 10, false); // minute dial creeps between 10-min marks
   render();
 }
 tick();
