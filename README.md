@@ -1,6 +1,8 @@
 # Work New Tab
 
-The Brave new-tab extension shows a clock dial and the task for the current hour from `tasks.csv`. Edit tasks with Claude's `/remindme` skill. Hosted at https://aswin-om.github.io/brave-newtab/.
+The Brave new-tab extension shows an hour and minute dial and your tasks from `tasks.csv`. Hosted at https://brave-newtab.vercel.app.
+
+`GET /api/tasks` returns the CSV; `PUT /api/tasks` (with `Authorization: Bearer $TASKS_SECRET`) replaces it by committing to this repo. The Vercel project needs `GITHUB_TOKEN` (Contents read/write on this repo) and `TASKS_SECRET`. Claude's `/remindme` skill uses this API.
 
 ## Extension setup
 
