@@ -6,7 +6,7 @@ const FILE = "https://api.github.com/repos/aswin-om/brave-newtab/contents/tasks.
 const MAX = 32 * 1024;
 const cors = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
 const gh = (init = {}, accept = "application/vnd.github+json") =>
-  fetch(FILE, { ...init, headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: accept, "User-Agent": "brave-newtab", ...init.headers } });
+  fetch(FILE, { ...init, headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN?.trim().replace(/^"|"$/g, "")}`, Accept: accept, "User-Agent": "brave-newtab", ...init.headers } });
 
 export async function GET() {
   const r = await gh({}, "application/vnd.github.raw");
