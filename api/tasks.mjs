@@ -10,7 +10,7 @@ const gh = (init = {}, accept = "application/vnd.github+json") =>
 
 export async function GET() {
   const r = await gh({}, "application/vnd.github.raw");
-  if (!r.ok) return new Response("GitHub read failed", { status: 502, headers: cors });
+  if (!r.ok) return new Response(`GitHub read failed (${r.status}${process.env.GITHUB_TOKEN ? "" : ", GITHUB_TOKEN not set"})`, { status: 502, headers: cors });
   return new Response(await r.text(), { headers: { ...cors, "Content-Type": "text/csv; charset=utf-8" } });
 }
 
@@ -27,5 +27,5 @@ export async function PUT(req) {
     method: "PUT",
     body: JSON.stringify({ message: "tasks: update via /api/tasks", sha, content: Buffer.from(csv).toString("base64") }),
   });
-  return new Response(r.ok ? "saved\n" : "GitHub write failed\n", { status: r.ok ? 200 : 502 });
+  return new Response(r.ok ? "saved\n" : `GitHub write failed (${r.status})\n`, { status: r.ok ? 200 : 502 });
 }
