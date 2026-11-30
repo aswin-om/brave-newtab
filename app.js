@@ -172,7 +172,7 @@ function tick() {
   const d = new Date();
   h = d.getHours(); m = d.getMinutes();
   hours.set(h, false);
-  mins.set(h % 2 * 12 + m / 5, false); // minute dial creeps between 5-min marks
+  mins.set(h % 2 * 12 + Math.floor(m / 5), false); // sit on the current 5-min mark so both rings line up
   render();
 }
 tick();
